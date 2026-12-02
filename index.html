@@ -4,14 +4,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://jsdelivr.net"></script>
-    <!-- SCRIPT ADICIONADO ABAIXO PARA HABILITAR ANIMAÇÕES (.glb) -->
+    <!-- CORREÇÃO 1: Link correto para ativar as animações (.glb) -->
     <script src="https://jsdelivr.net"></script>
 </head>
 <body style="margin: 0; overflow: hidden;">
     <a-scene 
         mindar-image="imageTargetSrc: ./targets.mind;" 
         color-space="sRGB" 
-        renderer="colorManagement: true, physicallyCorrectLights" 
+        renderer="colorManagement: true, physicallyCorrectLights: true" 
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
         
@@ -22,15 +22,20 @@
 
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-        <!-- Alvo de Realidade Aumentada -->
+        <!-- CORREÇÃO 3: Adicionando luzes para o modelo não ficar preto/escuro -->
+        
+        
+
+        <!-- CORREÇÃO 2: Colocando o modelo de volta DENTRO do alvo do MindAR -->
         
             <a-gltf-model 
                 id="modeloJura" 
                 src="#passaroModel" 
                 position="0 0 0" 
-                scale="0.5 0.5 0.5" 
+                scale="1 1 1" 
                 animation-mixer="clip: *; loop: repeat; timeScale: 1;">
             </a-gltf-model>
+        
         
     </a-scene>
 
@@ -42,13 +47,11 @@
 
         alvo.addEventListener("targetFound", event => {
             som.play();
-            // Garante que a animação toca quando a Jura aparece
             modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat;');
         });
 
         alvo.addEventListener("targetLost", event => {
             som.pause();
-            // Opcional: pausa a animação ao perder o alvo de vista
             modelo.removeAttribute('animation-mixer'); 
         });
     </script>
