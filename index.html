@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://jsdelivr.net"></script>
-    <!-- CORREÇÃO 1: Link correto para ativar as animações (.glb) -->
+    <!-- Script essencial para rodar animações do arquivo .glb -->
     <script src="https://jsdelivr.net"></script>
 </head>
 <body style="margin: 0; overflow: hidden;">
@@ -16,17 +16,18 @@
         device-orientation-permission-ui="enabled: false">
         
         <a-assets>
+            <!-- CORREÇÃO: "J" maiúsculo para bater com Jura.glb do seu GitHub -->
             <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
             <audio id="audioJura" src="./audiodajura.mp3" preload="auto"></audio>
         </a-assets>
 
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-        <!-- CORREÇÃO 3: Adicionando luzes para o modelo não ficar preto/escuro -->
+        <!-- Luzes para garantir que o modelo fique colorido/iluminado -->
         
         
 
-        <!-- CORREÇÃO 2: Colocando o modelo de volta DENTRO do alvo do MindAR -->
+        <!-- Alvo de Realidade Aumentada (Não remova esta tag externa) -->
         
             <a-gltf-model 
                 id="modeloJura" 
@@ -39,7 +40,7 @@
         
     </a-scene>
 
-    <!-- Script para tocar o áudio e ativar a animação juntas -->
+    <!-- Script de controle do Áudio e Animação -->
     <script>
         const alvo = document.querySelector('#alvoJura');
         const som = document.querySelector('#audioJura');
