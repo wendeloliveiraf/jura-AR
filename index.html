@@ -1,53 +1,59 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-  <head>
+<head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  </head>
-  <body style="margin: 0; overflow: hidden;">
+    <script src="https://jsdelivr.net"></script>
+    <!-- CORREÇÃO 1: Link correto para ativar as animações (.glb) -->
+    <script src="https://jsdelivr.net"></script>
+</head>
+<body style="margin: 0; overflow: hidden;">
     <a-scene 
-      mindar-image="imageTargetSrc: ./targets.mind;" 
-      color-space="sRGB" 
-      renderer="colorManagement: true, physicallyCorrectLights" 
-      vr-mode-ui="enabled: false" 
-      device-orientation-permission-ui="enabled: false">
-      
-      <a-assets>
-        <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
-        <audio id="audioJura" src="./audiodajura.mp3" preload="auto"></audio>
-      </a-assets>
+        mindar-image="imageTargetSrc: ./targets.mind;" 
+        color-space="sRGB" 
+        renderer="colorManagement: true, physicallyCorrectLights: true" 
+        vr-mode-ui="enabled: false" 
+        device-orientation-permission-ui="enabled: false">
+        
+        <a-assets>
+            <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
+            <audio id="audioJura" src="./audiodajura.mp3" preload="auto"></audio>
+        </a-assets>
 
-      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-      <!-- Alvo de Realidade Aumentada -->
-      <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
-        <a-gltf-model 
-          id="modeloJura"
-          src="#passaroModel" 
-          position="0 0 0" 
-          scale="0.5 0.5 0.5" 
-          animation-mixer="clip: *; loop: repeat; timeScale: 1;">
-        </a-gltf-model>
-      </a-entity>
+        <!-- CORREÇÃO 3: Adicionando luzes para o modelo não ficar preto/escuro -->
+        
+        
+
+        <!-- CORREÇÃO 2: Colocando o modelo de volta DENTRO do alvo do MindAR -->
+        
+            <a-gltf-model 
+                id="modeloJura" 
+                src="#passaroModel" 
+                position="0 0 0" 
+                scale="1 1 1" 
+                animation-mixer="clip: *; loop: repeat; timeScale: 1;">
+            </a-gltf-model>
+        
+        
     </a-scene>
 
     <!-- Script para tocar o áudio e ativar a animação juntas -->
     <script>
-      const alvo = document.querySelector('#alvoJura');
-      const som = document.querySelector('#audioJura');
-      const modelo = document.querySelector('#modeloJura');
+        const alvo = document.querySelector('#alvoJura');
+        const som = document.querySelector('#audioJura');
+        const modelo = document.querySelector('#modeloJura');
 
-      alvo.addEventListener("targetFound", event => {
-        som.play();
-        // Garante que a animação toca quando a Jura aparece
-        modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat;');
-      });
+        alvo.addEventListener("targetFound", event => {
+            som.play();
+            modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat;');
+        });
 
-      alvo.addEventListener("targetLost", event => {
-        som.pause();
-        // Se quiser que pare a animação quando perder o alvo, pode pausar o mixer (opcional)
-      });
+        alvo.addEventListener("targetLost", event => {
+            som.pause();
+            modelo.removeAttribute('animation-mixer'); 
+        });
     </script>
-  </body>
+</body>
 </html>
