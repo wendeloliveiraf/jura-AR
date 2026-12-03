@@ -8,9 +8,9 @@
 <body style="margin: 0; overflow: hidden;">
   <a-scene mindar-image="imageTargetSrc: targets.mind;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="false">
     
-    <!-- LUZES MAIS FORTES PARA ILUMINAR BEM O MODELO -->
-    <a-light type="ambient" intensity="2.5"></a-light>
-    <a-light type="directional" position="1 3 2" intensity="1.8"></a-light>
+    <!-- LUZES BEM FORTES PARA ILUMINAR BEM -->
+    <a-light type="ambient" intensity="3.0"></a-light>
+    <a-light type="directional" position="1 4 2" intensity="2.0"></a-light>
 
     <a-assets>
       <audio id="audiojura" src="audiojura.mp3" preload="auto"></audio>
@@ -19,26 +19,27 @@
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- Alvo de Realidade Aumentada -->
-    <a-entity mindar-image-target="targetIndex: 0">
-      <a-entity id="alvo" sound="src: #audiojura" position="0 0 0">
-        <!-- ESCALA AUMENTADA PARA 3.5 -->
-        <a-gltf-model id="modelo" src="#passaromodel" position="0 0 0" scale="3.5 3.5 3.5" animation-mixer></a-gltf-model>
-      </a-entity>
+    <!-- Alvo de Realidade Aumentada com evento direto -->
+    <a-entity id="alvo" mindar-image-target="targetIndex: 0">
+      <!-- ESCALA AINDA MAIOR: 6 6 6 -->
+      <a-gltf-model id="modelo" src="#passaromodel" position="0 0 0" scale="6 6 6" animation-mixer></a-gltf-model>
     </a-entity>
 
   </a-scene>
 
   <script>
-    // Script para tocar o áudio e ativar a animação quando o alvo aparecer
+    // Script ajustado para garantir que o áudio toque perfeitamente ao encontrar o alvo
     const alvo = document.querySelector('#alvo');
     const som = document.querySelector('#audiojura');
 
-    alvo.addEventListener('targetFound', event => {
-      som.play();
+    alvo.addEventListener('targetFound', () => {
+      som.currentTime = 0;
+      som.play().catch(error => {
+        console.log("Erro ao reproduzir áudio automaticamente:", error);
+      });
     });
 
-    alvo.addEventListener('targetLost', event => {
+    alvo.addEventListener('targetLost', () => {
       som.pause();
       som.currentTime = 0;
     });
