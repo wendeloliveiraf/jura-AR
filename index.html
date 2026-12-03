@@ -9,7 +9,7 @@
 </head>
 <body style="margin: 0; overflow: hidden;">
     <a-scene 
-        mindar-image="imageTargetSrc: ./targets.mind;" 
+        mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;" 
         color-space="sRGB" 
         renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.4" 
         vr-mode-ui="enabled: false" 
@@ -29,12 +29,12 @@
 
         <!-- Alvo de Realidade Aumentada -->
         <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
-            <!-- MODELO COM ROTAÇÃO CORRIGIDA (VIRADO PARA A FRENTE) E ESCALA AJUSTADA -->
+            <!-- ROTAÇÃO AJUSTADA PARA FICAR PERFEITAMENTE DE FRENTE -->
             <a-gltf-model 
                 id="modeloJura" 
                 src="#passaroModel" 
                 position="0 0 0" 
-                rotation="0 180 0" 
+                rotation="-90 180 0" 
                 scale="0.12 0.12 0.12" 
                 animation-mixer="clip: *; loop: repeat; timeScale: 1;">
             </a-gltf-model>
