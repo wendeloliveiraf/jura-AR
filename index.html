@@ -1,46 +1,47 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://jsdelivr.net"></script>
-    <!-- Script essencial para rodar animações do arquivo .glb -->
-    <script src="https://jsdelivr.net"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.2.0/dist/aframe-extras.min.js"></script>
 </head>
 <body style="margin: 0; overflow: hidden;">
     <a-scene 
-        mindar-image="imageTargetSrc: ./targets.mind;" 
+        mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;" 
         color-space="sRGB" 
-        renderer="colorManagement: true, physicallyCorrectLights: true" 
+        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.4" 
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
         
+        <!-- LUZES CLARAS E TONALIDADE VIVA -->
+        <a-light type="ambient" color="#ffffff" intensity="3.2"></a-light>
+        <a-light type="hemisphere" color="#ffffff" ground-color="#fff5e6" intensity="1.8"></a-light>
+        <a-light type="directional" color="#fffaf0" position="1 3 2" intensity="2.0"></a-light>
+
         <a-assets>
-            <!-- CORREÇÃO: "J" maiúsculo para bater com Jura.glb do seu GitHub -->
             <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
             <audio id="audioJura" src="./audiodajura.mp3" preload="auto"></audio>
         </a-assets>
 
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-        <!-- Luzes para garantir que o modelo fique colorido/iluminado -->
-        
-        
-
-        <!-- Alvo de Realidade Aumentada (Não remova esta tag externa) -->
-        
+        <!-- Alvo de Realidade Aumentada -->
+        <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
+            <!-- ROTAÇÃO AJUSTADA PARA FICAR PERFEITAMENTE DE FRENTE -->
             <a-gltf-model 
                 id="modeloJura" 
                 src="#passaroModel" 
                 position="0 0 0" 
-                scale="1 1 1" 
+                rotation="-90 180 0" 
+                scale="0.12 0.12 0.12" 
                 animation-mixer="clip: *; loop: repeat; timeScale: 1;">
             </a-gltf-model>
-        
+        </a-entity>
         
     </a-scene>
 
-    <!-- Script de controle do Áudio e Animação -->
     <script>
         const alvo = document.querySelector('#alvoJura');
         const som = document.querySelector('#audioJura');
@@ -48,11 +49,12 @@
 
         alvo.addEventListener("targetFound", event => {
             som.play();
-            modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat;');
+            modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat; timeScale: 1;');
         });
 
         alvo.addEventListener("targetLost", event => {
             som.pause();
+            som.currentTime = 0;
             modelo.removeAttribute('animation-mixer'); 
         });
     </script>
