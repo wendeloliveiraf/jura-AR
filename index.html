@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -9,9 +8,9 @@
 <body style="margin: 0; overflow: hidden;">
   <a-scene mindar-image="imageTargetSrc: targets.mind;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="false">
     
-    <!-- LUZES PARA ILUMINAR BEM O MODELO -->
-    <a-light type="ambient" intensity="3.0"></a-light>
-    <a-light type="directional" position="1 4 2" intensity="2.0"></a-light>
+    <!-- LUZES PARA AS CORES FICAREM ÓTIMAS -->
+    <a-light type="ambient" intensity="1.8"></a-light>
+    <a-light type="directional" position="1 2 1" intensity="1.2"></a-light>
 
     <a-assets>
       <audio id="audiojura" src="audiojura.mp3" preload="auto"></audio>
@@ -20,27 +19,26 @@
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- ALVO DE REALIDADE AUMENTADA -->
-    <a-entity id="alvo" mindar-image-target="targetIndex: 0">
-      <!-- MODELO 3D COM ESCALA 10 (Bem grande e centralizado) -->
-      <a-gltf-model id="modelo" src="#passaromodel" position="0 0 0" scale="10 10 10" animation-mixer></a-gltf-model>
+    <!-- Alvo de Realidade Aumentada -->
+    <a-entity mindar-image-target="targetIndex: 0">
+      <a-entity id="alvo" sound="src: #audiojura" position="0 0 0">
+        <!-- ESCALA INTERMEDIÁRIA (Boa visibilidade sem exagerar) -->
+        <a-gltf-model id="modelo" src="#passaromodel" position="0 0 0" scale="2.5 2.5 2.5" animation-mixer></a-gltf-model>
+      </a-entity>
     </a-entity>
 
   </a-scene>
 
   <script>
-    // SCRIPT DE CONTROLE DE ÁUDIO
+    // Script original que disparava o áudio perfeitamente ao encontrar o alvo
     const alvo = document.querySelector('#alvo');
     const som = document.querySelector('#audiojura');
 
-    alvo.addEventListener('targetFound', () => {
-      som.currentTime = 0;
-      som.play().catch(error => {
-        console.log("Áudio aguardando interação do usuário:", error);
-      });
+    alvo.addEventListener('targetFound', event => {
+      som.play();
     });
 
-    alvo.addEventListener('targetLost', () => {
+    alvo.addEventListener('targetLost', event => {
       som.pause();
       som.currentTime = 0;
     });
