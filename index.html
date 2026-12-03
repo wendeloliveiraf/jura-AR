@@ -8,7 +8,7 @@
 <body style="margin: 0; overflow: hidden;">
   <a-scene mindar-image="imageTargetSrc: targets.mind;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="false">
     
-    <!-- LUZES BEM FORTES PARA ILUMINAR BEM -->
+    <!-- LUZES FORTES PARA ILUMINAR BEM -->
     <a-light type="ambient" intensity="3.0"></a-light>
     <a-light type="directional" position="1 4 2" intensity="2.0"></a-light>
 
@@ -19,24 +19,22 @@
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- Alvo de Realidade Aumentada com evento direto -->
+    <!-- Alvo de Realidade Aumentada centralizado -->
     <a-entity id="alvo" mindar-image-target="targetIndex: 0">
-      <!-- ESCALA AINDA MAIOR: 6 6 6 -->
-      <a-gltf-model id="modelo" src="#passaromodel" position="0 0 0" scale="6 6 6" animation-mixer></a-gltf-model>
+      <!-- ESCALA AUMENTADA PARA 10 (Bem grande e centralizada no meio) -->
+      <a-gltf-model id="modelo" src="#passaromodel" position="0 0 0" scale="10 10 10" animation-mixer></a-gltf-model>
     </a-entity>
 
   </a-scene>
 
   <script>
-    // Script ajustado para garantir que o áudio toque perfeitamente ao encontrar o alvo
+    // Gerenciador de áudio e estabilização
     const alvo = document.querySelector('#alvo');
     const som = document.querySelector('#audiojura');
 
     alvo.addEventListener('targetFound', () => {
       som.currentTime = 0;
-      som.play().catch(error => {
-        console.log("Erro ao reproduzir áudio automaticamente:", error);
-      });
+      som.play().catch(e => console.log("Áudio aguardando interação:", e));
     });
 
     alvo.addEventListener('targetLost', () => {
