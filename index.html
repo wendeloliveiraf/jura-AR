@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://jsdelivr.net"></script>
-    <!-- SCRIPT ADICIONADO ABAIXO PARA HABILITAR ANIMAÇÕES (.glb) -->
-    <script src="https://jsdelivr.net"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <!-- SCRIPT PARA HABILITAR ANIMAÇÕES (.glb) -->
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.2.0/dist/aframe-extras.min.js"></script>
 </head>
 <body style="margin: 0; overflow: hidden;">
     <a-scene 
@@ -15,6 +16,10 @@
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
         
+        <!-- Iluminação para manter as cores originais visíveis -->
+        <a-light type="ambient" intensity="1.5"></a-light>
+        <a-light type="directional" position="1 2 1" intensity="1.0"></a-light>
+
         <a-assets>
             <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
             <audio id="audioJura" src="./audiodajura.mp3" preload="auto"></audio>
@@ -23,14 +28,15 @@
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
         <!-- Alvo de Realidade Aumentada -->
-        
+        <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
             <a-gltf-model 
                 id="modeloJura" 
                 src="#passaroModel" 
                 position="0 0 0" 
-                scale="0.5 0.5 0.5" 
+                scale="0.8 0.8 0.8" 
                 animation-mixer="clip: *; loop: repeat; timeScale: 1;">
             </a-gltf-model>
+        </a-entity>
         
     </a-scene>
 
@@ -43,12 +49,13 @@
         alvo.addEventListener("targetFound", event => {
             som.play();
             // Garante que a animação toca quando a Jura aparece
-            modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat;');
+            modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat; timeScale: 1;');
         });
 
         alvo.addEventListener("targetLost", event => {
             som.pause();
-            // Opcional: pausa a animação ao perder o alvo de vista
+            som.currentTime = 0;
+            // Pausa a animação ao perder o alvo de vista
             modelo.removeAttribute('animation-mixer'); 
         });
     </script>
