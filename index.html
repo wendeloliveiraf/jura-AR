@@ -12,14 +12,14 @@
     <a-scene 
         mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;" 
         color-space="sRGB" 
-        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.6" 
+        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.8" 
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
         
-        <!-- LUZES EQUILIBRADAS: Mantém a cena bem iluminada por inteiro sem estourar o branco -->
-        <a-light type="ambient" color="#ffffff" intensity="2.2"></a-light>
-        <a-light type="hemisphere" color="#ffffff" ground-color="#f0f5ff" intensity="1.5"></a-light>
-        <a-light type="directional" color="#ffffff" position="0 2 3" intensity="1.8"></a-light>
+        <!-- LUZES LEVEMENTE MAIS CLARAS E EQUILIBRADAS -->
+        <a-light type="ambient" color="#ffffff" intensity="2.8"></a-light>
+        <a-light type="hemisphere" color="#ffffff" ground-color="#f0f5ff" intensity="1.8"></a-light>
+        <a-light type="directional" color="#ffffff" position="0 2 3" intensity="2.2"></a-light>
 
         <a-assets>
             <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
@@ -31,15 +31,14 @@
         <!-- Alvo de Realidade Aumentada -->
         <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
             <!-- 
-              ROTAÇÃO E ESCALA:
-              - rotation="0 0 0" ajustado para garantir que ela encare a câmera perfeitamente de frente.
-              - Escala mantida em 0.18.
+              ROTAÇÃO DE FRENTE DEFINITIVA:
+              - rotation="0 180 0" inverte exatamente as costas para a frente com a posição que você achou.
             -->
             <a-gltf-model 
                 id="modeloJura" 
                 src="#passaroModel" 
                 position="0 1.8 0" 
-                rotation="0 0 0" 
+                rotation="0 180 0" 
                 scale="0.18 0.18 0.18" 
                 animation-mixer="clip: *; loop: repeat; timeScale: 1;"
                 animation__pouso="property: position; from: 0 1.8 0; to: 0 0 0; dur: 900; startEvents: pousar; easing: easeOutQuad">
@@ -58,9 +57,9 @@
             som.currentTime = 0;
             som.play().catch(e => console.log(e));
             
-            // Força a posição inicial no alto e garante a rotação frontal correta
+            // Força a posição inicial no alto e garante a rotação frontal de 180
             modelo.setAttribute('position', '0 1.8 0');
-            modelo.setAttribute('rotation', '0 0 0');
+            modelo.setAttribute('rotation', '0 180 0');
             modelo.emit('pousar');
 
             // Mantém a animação 3D rodando de forma fluida
