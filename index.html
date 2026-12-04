@@ -11,14 +11,14 @@
     <a-scene 
         mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;" 
         color-space="sRGB" 
-        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.4" 
+        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.6" 
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
         
-        <!-- LUZES CLARAS E TONALIDADE VIVA -->
-        <a-light type="ambient" color="#ffffff" intensity="3.2"></a-light>
-        <a-light type="hemisphere" color="#ffffff" ground-color="#fff5e6" intensity="1.8"></a-light>
-        <a-light type="directional" color="#fffaf0" position="1 3 2" intensity="2.0"></a-light>
+        <!-- LUZES AJUSTADAS: Luz frontal forte para iluminar bem o rosto e o corpo -->
+        <a-light type="ambient" color="#ffffff" intensity="3.5"></a-light>
+        <a-light type="hemisphere" color="#ffffff" ground-color="#f0f5ff" intensity="2.2"></a-light>
+        <a-light type="directional" color="#ffffff" position="0 2 3" intensity="2.5"></a-light>
 
         <a-assets>
             <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
@@ -29,14 +29,19 @@
 
         <!-- Alvo de Realidade Aumentada -->
         <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
-            <!-- ROTAÇÃO AJUSTADA PARA FICAR PERFEITAMENTE DE FRENTE -->
+            <!-- 
+              ROTAÇÃO FIXA E ESCALA:
+              - rotation="0 180 0" travado para garantir que ela venha sempre 100% de frente.
+              - Escala em 0.18.
+            -->
             <a-gltf-model 
                 id="modeloJura" 
                 src="#passaroModel" 
-                position="0 0 0" 
-                rotation="-90 180 0" 
-                scale="0.12 0.12 0.12" 
-                animation-mixer="clip: *; loop: repeat; timeScale: 1;">
+                position="0 1.8 0" 
+                rotation="0 180 0" 
+                scale="0.18 0.18 0.18" 
+                animation-mixer="clip: *; loop: repeat; timeScale: 1;"
+                animation__pouso="property: position; from: 0 1.8 0; to: 0 0 0; dur: 900; startEvents: pousar; easing: easeOutQuad">
             </a-gltf-model>
         </a-entity>
         
@@ -48,7 +53,15 @@
         const modelo = document.querySelector('#modeloJura');
 
         alvo.addEventListener("targetFound", event => {
-            som.play();
+            som.currentTime = 0;
+            som.play().catch(e => console.log(e));
+            
+            // Força a posição inicial no alto e garante a rotação fixa toda vez que achar o alvo
+            modelo.setAttribute('position', '0 1.8 0');
+            modelo.setAttribute('rotation', '0 180 0');
+            modelo.emit('pousar');
+
+            // Mantém a animação 3D rodando
             modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat; timeScale: 1;');
         });
 
