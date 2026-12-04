@@ -11,14 +11,14 @@
     <a-scene 
         mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;" 
         color-space="sRGB" 
-        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.4" 
+        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.3" 
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
         
-        <!-- LUZES CLARAS E TONALIDADE VIVA -->
-        <a-light type="ambient" color="#ffffff" intensity="3.2"></a-light>
-        <a-light type="hemisphere" color="#ffffff" ground-color="#fff5e6" intensity="1.8"></a-light>
-        <a-light type="directional" color="#fffaf0" position="1 3 2" intensity="2.0"></a-light>
+        <!-- LUZES CLARAS PARA AVALIAR A COR REAL -->
+        <a-light type="ambient" color="#ffffff" intensity="3.0"></a-light>
+        <a-light type="hemisphere" color="#ffffff" ground-color="#e6f2ff" intensity="1.6"></a-light>
+        <a-light type="directional" color="#ffffff" position="1 4 2" intensity="1.8"></a-light>
 
         <a-assets>
             <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
@@ -29,14 +29,19 @@
 
         <!-- Alvo de Realidade Aumentada -->
         <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
-            <!-- ROTAÇÃO AJUSTADA PARA FICAR PERFEITAMENTE DE FRENTE -->
+            <!-- 
+              ROTAÇÃO CORRIGIDA: 
+              - Trocamos para rotation="0 0 0" ou ajuste fino para deixar de pé e de frente.
+              - animation__pouso faz ela descer de cima (Y: 1.8) para o centro (Y: 0).
+            -->
             <a-gltf-model 
                 id="modeloJura" 
                 src="#passaroModel" 
-                position="0 0 0" 
-                rotation="-90 180 0" 
+                position="0 1.8 0" 
+                rotation="0 0 0" 
                 scale="0.12 0.12 0.12" 
-                animation-mixer="clip: *; loop: repeat; timeScale: 1;">
+                animation-mixer="clip: *; loop: repeat; timeScale: 1;"
+                animation__pouso="property: position; from: 0 1.8 0; to: 0 0 0; dur: 900; startEvents: pousar; easing: easeOutQuad">
             </a-gltf-model>
         </a-entity>
         
@@ -48,7 +53,13 @@
         const modelo = document.querySelector('#modeloJura');
 
         alvo.addEventListener("targetFound", event => {
+            som.currentTime = 0;
             som.play();
+            
+            // Dispara a animação de pousar vindo de cima
+            modelo.emit('pousar');
+
+            // Garante o funcionamento da animação do pássaro
             modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat; timeScale: 1;');
         });
 
