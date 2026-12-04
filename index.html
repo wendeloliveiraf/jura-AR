@@ -15,7 +15,7 @@
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
         
-        <!-- LUZES CLARAS PARA AVALIAR A COR REAL -->
+        <!-- LUZES CLARAS PARA AVALIAR A COR E O DETALHE -->
         <a-light type="ambient" color="#ffffff" intensity="3.0"></a-light>
         <a-light type="hemisphere" color="#ffffff" ground-color="#e6f2ff" intensity="1.6"></a-light>
         <a-light type="directional" color="#ffffff" position="1 4 2" intensity="1.8"></a-light>
@@ -30,16 +30,17 @@
         <!-- Alvo de Realidade Aumentada -->
         <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
             <!-- 
-              ROTAÇÃO CORRIGIDA: 
-              - Trocamos para rotation="0 0 0" ou ajuste fino para deixar de pé e de frente.
-              - animation__pouso faz ela descer de cima (Y: 1.8) para o centro (Y: 0).
+              AJUSTES APLICADOS:
+              - Escala aumentada para 0.15 (um pouco maior que antes).
+              - Rotação ajustada para 0 90 0 (ou 0 270 0) para alinhar perfeitamente de frente.
+              - Animação de pouso configurada para rodar sempre.
             -->
             <a-gltf-model 
                 id="modeloJura" 
                 src="#passaroModel" 
                 position="0 1.8 0" 
-                rotation="0 0 0" 
-                scale="0.12 0.12 0.12" 
+                rotation="0 90 0" 
+                scale="0.15 0.15 0.15" 
                 animation-mixer="clip: *; loop: repeat; timeScale: 1;"
                 animation__pouso="property: position; from: 0 1.8 0; to: 0 0 0; dur: 900; startEvents: pousar; easing: easeOutQuad">
             </a-gltf-model>
@@ -56,10 +57,11 @@
             som.currentTime = 0;
             som.play();
             
-            // Dispara a animação de pousar vindo de cima
+            // Reseta a posição para o alto antes de disparar o pouso em toda leitura
+            modelo.setAttribute('position', '0 1.8 0');
             modelo.emit('pousar');
 
-            // Garante o funcionamento da animação do pássaro
+            // Mantém a animação 3D rodando
             modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat; timeScale: 1;');
         });
 
