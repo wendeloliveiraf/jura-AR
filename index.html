@@ -11,14 +11,14 @@
     <a-scene 
         mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;" 
         color-space="sRGB" 
-        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.5" 
+        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.6" 
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
         
-        <!-- LUZES MAIS CLARAS E INTENSAS PARA DESTACAR AS CORES -->
-        <a-light type="ambient" color="#ffffff" intensity="3.8"></a-light>
-        <a-light type="hemisphere" color="#ffffff" ground-color="#e6f2ff" intensity="2.0"></a-light>
-        <a-light type="directional" color="#ffffff" position="1 4 2" intensity="2.2"></a-light>
+        <!-- LUZES AJUSTADAS: Luz frontal forte para iluminar bem o rosto e o corpo -->
+        <a-light type="ambient" color="#ffffff" intensity="3.5"></a-light>
+        <a-light type="hemisphere" color="#ffffff" ground-color="#f0f5ff" intensity="2.2"></a-light>
+        <a-light type="directional" color="#ffffff" position="0 2 3" intensity="2.5"></a-light>
 
         <a-assets>
             <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
@@ -30,10 +30,9 @@
         <!-- Alvo de Realidade Aumentada -->
         <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
             <!-- 
-              AJUSTES APLICADOS:
-              - Escala aumentada para 0.18 (um pouco maior).
-              - Rotação ajustada para 0 180 0 (para ficar 100% de frente).
-              - Animação de pouso vindo de cima configurada.
+              ROTAÇÃO FIXA E ESCALA:
+              - rotation="0 180 0" travado para garantir que ela venha sempre 100% de frente.
+              - Escala em 0.18.
             -->
             <a-gltf-model 
                 id="modeloJura" 
@@ -55,10 +54,11 @@
 
         alvo.addEventListener("targetFound", event => {
             som.currentTime = 0;
-            som.play();
+            som.play().catch(e => console.log(e));
             
-            // Reseta a posição no alto e dispara o pouso
+            // Força a posição inicial no alto e garante a rotação fixa toda vez que achar o alvo
             modelo.setAttribute('position', '0 1.8 0');
+            modelo.setAttribute('rotation', '0 180 0');
             modelo.emit('pousar');
 
             // Mantém a animação 3D rodando
