@@ -1,75 +1,222 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- A-Frame: biblioteca principal para renderização 3D -->
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+    <!-- MindAR: reconhecimento e rastreamento de imagem -->
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+    <!-- A-Frame Extras: suporte à reprodução das animações do modelo 3D -->
     <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.2.0/dist/aframe-extras.min.js"></script>
 </head>
+
 <body style="margin: 0; overflow: hidden;">
+
     <a-scene 
         mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001;" 
         color-space="sRGB" 
-        renderer="colorManagement: true, physicallyCorrectLights, exposure: 1.6" 
+        renderer="colorManagement: true; physicallyCorrectLights: true; exposure: 1.0;" 
         vr-mode-ui="enabled: false" 
         device-orientation-permission-ui="enabled: false">
-        
-        <!-- LUZES AJUSTADAS: Luz frontal forte para iluminar bem o rosto e o corpo -->
-        <a-light type="ambient" color="#ffffff" intensity="3.5"></a-light>
-        <a-light type="hemisphere" color="#ffffff" ground-color="#f0f5ff" intensity="2.2"></a-light>
-        <a-light type="directional" color="#ffffff" position="0 2 3" intensity="2.5"></a-light>
+
+        <!-- ================================================= -->
+        <!-- ILUMINAÇÃO DO MODELO 3D                            -->
+        <!-- ================================================= -->
+
+        <!-- 
+            LUZ AMBIENTE:
+            Ilumina todas as partes do modelo de maneira uniforme.
+            Evita regiões completamente escuras.
+        -->
+        <a-light
+            type="ambient"
+            color="#ffffff"
+            intensity="1.2">
+        </a-light>
+
+        <!--
+            LUZ HEMISFÉRICA:
+            Simula iluminação proveniente do céu e do chão.
+            Ajuda a suavizar as sombras e preservar os detalhes.
+        -->
+        <a-light
+            type="hemisphere"
+            color="#ffffff"
+            ground-color="#dce4d5"
+            intensity="0.8">
+        </a-light>
+
+        <!--
+            LUZ DIRECIONAL FRONTAL:
+            Posicionada à frente do papagaio.
+            Ajuda a iluminar o rosto, o peito e o bico.
+            Intensidade moderada para evitar estouro de branco.
+        -->
+        <a-light
+            type="directional"
+            color="#ffffff"
+            position="0 2 3"
+            intensity="1.8">
+        </a-light>
+
+        <!-- ================================================= -->
+        <!-- CARREGAMENTO DOS ARQUIVOS                          -->
+        <!-- ================================================= -->
 
         <a-assets>
-            <a-asset-item id="passaroModel" src="./Jura.glb"></a-asset-item>
-            <audio id="audioJura" src="./audiodajura.mp3" preload="auto"></audio>
+            <!-- Modelo 3D exportado do Blender -->
+            <a-asset-item
+                id="passaroModel"
+                src="./Jura.glb">
+            </a-asset-item>
+
+            <!-- Áudio reproduzido quando o alvo é encontrado -->
+            <audio
+                id="audioJura"
+                src="./audiodajura.mp3"
+                preload="auto">
+            </audio>
         </a-assets>
 
-        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+        <!-- Câmera da experiência de realidade aumentada -->
+        <a-camera
+            position="0 0 0"
+            look-controls="enabled: false">
+        </a-camera>
 
-        <!-- Alvo de Realidade Aumentada -->
-        <a-entity id="alvoJura" mindar-image-target="targetIndex: 0">
-            <!-- 
-              ROTAÇÃO FIXA E ESCALA:
-              - rotation="0 180 0" travado para garantir que ela venha sempre 100% de frente.
-              - Escala em 0.18.
+        <!-- ================================================= -->
+        <!-- ALVO DE REALIDADE AUMENTADA                        -->
+        <!-- ================================================= -->
+
+        <a-entity
+            id="alvoJura"
+            mindar-image-target="targetIndex: 0">
+
+            <!--
+                MODELO 3D DA JURA
+
+                POSIÇÃO:
+                - Começa suspensa em 1.8 no eixo Y.
+                - Depois realiza a animação de pouso.
+
+                ROTAÇÃO:
+                - 0 180 0 é ESSENCIAL para manter a Jura de frente.
+                - Não alterar para 0 0 0.
+
+                ESCALA:
+                - 0.18 nos três eixos.
             -->
-            <a-gltf-model 
-                id="modeloJura" 
-                src="#passaroModel" 
-                position="0 1.8 0" 
-                rotation="0 180 0" 
-                scale="0.18 0.18 0.18" 
+
+            <a-gltf-model
+                id="modeloJura"
+                src="#passaroModel"
+                position="0 1.8 0"
+                rotation="0 180 0"
+                scale="0.18 0.18 0.18"
+
+                <!-- Reprodução das animações exportadas do Blender -->
                 animation-mixer="clip: *; loop: repeat; timeScale: 1;"
-                animation__pouso="property: position; from: 0 1.8 0; to: 0 0 0; dur: 900; startEvents: pousar; easing: easeOutQuad">
+
+                <!-- Animação de pouso: desce suavemente até a posição inicial -->
+                animation__pouso="
+                    property: position;
+                    from: 0 1.8 0;
+                    to: 0 0 0;
+                    dur: 900;
+                    startEvents: pousar;
+                    easing: easeOutQuad">
             </a-gltf-model>
+
         </a-entity>
-        
+
     </a-scene>
 
+    <!-- ===================================================== -->
+    <!-- CONTROLE DE EVENTOS E FUNCIONAMENTO DA EXPERIÊNCIA    -->
+    <!-- ===================================================== -->
+
     <script>
+
+        // Seleciona os elementos principais da experiência
         const alvo = document.querySelector('#alvoJura');
         const som = document.querySelector('#audioJura');
         const modelo = document.querySelector('#modeloJura');
 
+
+        // =================================================
+        // QUANDO O ALVO É ENCONTRADO
+        // =================================================
+
         alvo.addEventListener("targetFound", event => {
+
+            // Reinicia o áudio e inicia sua reprodução
             som.currentTime = 0;
+
             som.play().catch(e => console.log(e));
-            
-            // Força a posição inicial no alto e garante a rotação fixa toda vez que achar o alvo
+
+
+            // ---------------------------------------------
+            // POSIÇÃO INICIAL DO MODELO
+            // ---------------------------------------------
+
+            // Coloca a Jura novamente na posição suspensa
             modelo.setAttribute('position', '0 1.8 0');
+
+
+            // ---------------------------------------------
+            // ROTAÇÃO FIXA DO MODELO
+            // ---------------------------------------------
+
+            // Mantém a Jura sempre de frente
+            // NÃO ALTERAR: 0 180 0
             modelo.setAttribute('rotation', '0 180 0');
+
+
+            // ---------------------------------------------
+            // ANIMAÇÃO DE POUSO
+            // ---------------------------------------------
+
+            // Aciona a animação que faz a Jura descer
             modelo.emit('pousar');
 
-            // Mantém a animação 3D rodando
-            modelo.setAttribute('animation-mixer', 'clip: *; loop: repeat; timeScale: 1;');
+
+            // ---------------------------------------------
+            // ANIMAÇÃO 3D DO BLENDER
+            // ---------------------------------------------
+
+            // Mantém a reprodução das animações do modelo
+            modelo.setAttribute(
+                'animation-mixer',
+                'clip: *; loop: repeat; timeScale: 1;'
+            );
+
         });
 
+
+        // =================================================
+        // QUANDO O ALVO DEIXA DE SER ENCONTRADO
+        // =================================================
+
         alvo.addEventListener("targetLost", event => {
+
+            // Interrompe o áudio
             som.pause();
+
+            // Reinicia o áudio para a próxima identificação
             som.currentTime = 0;
-            modelo.removeAttribute('animation-mixer'); 
+
+
+            // Remove a reprodução das animações do modelo
+            modelo.removeAttribute('animation-mixer');
+
         });
+
     </script>
+
 </body>
 </html>
